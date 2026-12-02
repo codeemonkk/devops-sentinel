@@ -1,0 +1,87 @@
+# Prometheus alerting rules mirroring the DevOps Sentinel rule engine.
+# They are evaluated by Prometheus itself and visible at http://localhost:9090/alerts
+groups:
+  - name: devops-sentinel-host
+    rules:
+      - alert: HighCpuUsage
+        expr: devops_cpu_usage_percent > 80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value | printf \"%.1f\" }}% (threshold 80%)."
+
+      - alert: CriticalCpuUsage
+        expr: devops_cpu_usage_percent > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value | printf \"%.1f\" }}% (threshold 90%)."
+
+      - alert: HighMemoryUsage
+        expr: devops_memory_usage_percent > 85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is {{ $value | printf \"%.1f\" }}% (threshold 85%)."
+
+      - alert: CriticalMemoryUsage
+        expr: devops_memory_usage_percent > 95
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical memory usage"
+          description: "Memory usage is {{ $value | printf \"%.1f\" }}% (threshold 95%)."
+
+      - alert: HighDiskUsage
+        expr: devops_disk_usage_percent > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk almost full"
+          description: "Disk usage is {{ $value | printf \"%.1f\" }}% (threshold 90%)."
+
+      - alert: CriticalDiskUsage
+        expr: devops_disk_usage_percent > 95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk critically full"
+          description: "Disk usage is {{ $value | printf \"%.1f\" }}% (threshold 95%)."
+
+  - name: devops-sentinel-applications
+    rules:
+      - alert: EndpointDown
+        expr: devops_application_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.target }} is unavailable"
+          description: "{{ $labels.url }} is failing its health checks."
+
+      - alert: EndpointSlow
+        expr: devops_endpoint_response_time_seconds > 2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.target }} responding slowly"
+          description: "Response time is {{ $value | printf \"%.2f\" }}s (threshold 2s)."
+
+      - alert: SentinelBackendDown
+        expr: up{job="devops-sentinel"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "DevOps Sentinel backend is not being scraped"
+          description: "Prometheus cannot reach the backend /metrics endpoint."
