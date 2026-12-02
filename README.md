@@ -6,7 +6,7 @@ DevOps Sentinel is an automated monitoring platform. It continuously collects **
 
 [![CI](https://github.com/codeemonkk/devops-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/codeemonkk/devops-sentinel/actions/workflows/ci.yml) [![Uptime](https://github.com/codeemonkk/devops-sentinel/actions/workflows/uptime.yml/badge.svg)](https://github.com/codeemonkk/devops-sentinel/actions/workflows/uptime.yml) ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688) ![React](https://img.shields.io/badge/React-18-61DAFB) ![Prometheus](https://img.shields.io/badge/Prometheus-2.55-E6522C) ![Grafana](https://img.shields.io/badge/Grafana-11-F46800) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![Tests](https://img.shields.io/badge/tests-42%20passing-0aac23)
 
-**Live demo:** [devops-sentinel.vercel.app](https://devops-sentinel.vercel.app) · **API:** [devops-sentinel-api.onrender.com/docs](https://devops-sentinel-api.onrender.com/docs)
+**Live demo:** [devops-sentinel-nine.vercel.app](https://devops-sentinel-nine.vercel.app) · **API:** [devops-sentinel-api.onrender.com/docs](https://devops-sentinel-api.onrender.com/docs)
 
 > The live demo runs on free tiers: the dashboard on Vercel, the backend on Render (monitoring its own cloud container). It is **read-only for visitors**; changes need the admin token. The first request after idle can take ~50 s while the backend wakes up.
 

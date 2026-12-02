@@ -21,4 +21,4 @@ services:
       - key: SENTINEL_ADMIN_TOKEN
         generateValue: true
       - key: SENTINEL_CORS_ORIGINS
-        value: https://devops-sentinel.vercel.app
+        value: https://devops-sentinel-nine.vercel.app

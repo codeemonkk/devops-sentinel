@@ -1,0 +1,26 @@
+# External synthetic monitoring: GitHub Actions probes the live deployment.
+# A failed run emails the repo owner - an independent "who watches the watcher" check.
+# Side effect: regular traffic stops the free Render instance from sleeping.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Backend health
+        run: |
+          curl -fsS --retry 5 --retry-delay 15 --retry-all-errors --max-time 60 \
+            https://devops-sentinel-api.onrender.com/api/health
+      - name: Dashboard via Vercel proxy
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 --retry-all-errors --max-time 60 \
+            https://devops-sentinel-nine.vercel.app/api/health
