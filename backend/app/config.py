@@ -53,6 +53,11 @@ class Settings(BaseSettings):
     # Optional path to the built React dashboard; served at "/" when present.
     frontend_dist: str = str(BACKEND_DIR.parent / "frontend" / "dist")
 
+    # Optional shared secret protecting every state-changing API call
+    # (POST/PUT/PATCH/DELETE under /api). Empty = open, which is fine on localhost;
+    # set it on any public deployment so visitors get a read-only dashboard.
+    admin_token: str = ""
+
     # Background loops can be disabled (used by the test-suite).
     enable_background_tasks: bool = True
 

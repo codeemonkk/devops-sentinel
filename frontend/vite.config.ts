@@ -16,5 +16,18 @@ export default defineConfig({
       '/openapi.json': { target, changeOrigin: true },
     },
   },
-  build: { outDir: 'dist', chunkSizeWarningLimit: 1200 },
+  build: {
+    outDir: 'dist',
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        // Long-lived vendor chunks: app deploys don't invalidate cached libraries.
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          charts: ['recharts'],
+          motion: ['framer-motion'],
+        },
+      },
+    },
+  },
 })

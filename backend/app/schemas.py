@@ -218,6 +218,7 @@ class HealthResponse(BaseModel):
     version: str
     timestamp: str
     uptime_seconds: float
+    auth_required: bool = False
 
 
 class Overview(BaseModel):

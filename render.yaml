@@ -1,0 +1,24 @@
+# Render Blueprint - deploys the DevOps Sentinel backend (FastAPI + psutil).
+# One click: https://render.com/deploy?repo=https://github.com/codeemonkk/devops-sentinel
+# The Vercel dashboard (frontend/vercel.json) proxies /api to this service.
+services:
+  - type: web
+    name: devops-sentinel-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      # Public deployment = read-only for visitors. Render generates a random
+      # token; copy it from the dashboard (Environment tab) into the
+      # dashboard's Settings > Admin access card to make changes.
+      - key: SENTINEL_ADMIN_TOKEN
+        generateValue: true
+      - key: SENTINEL_CORS_ORIGINS
+        value: https://devops-sentinel.vercel.app

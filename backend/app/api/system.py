@@ -18,6 +18,7 @@ def health(svc: MonitorService = Depends(get_service)) -> HealthResponse:
         version=svc.config.version,
         timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         uptime_seconds=round(time.time() - svc.started_at, 1),
+        auth_required=bool(svc.config.admin_token),
     )
 
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Cpu, FlaskConical, Gauge, RotateCcw, Save, SlidersHorizontal, Timer, Zap, Square } from 'lucide-react'
-import { api, type DemoStatus, type MonitorSettings } from '../lib/api'
+import { CheckCircle2, Cpu, FlaskConical, Gauge, KeyRound, Lock, RotateCcw, Save, SlidersHorizontal, Timer, Unlock, Zap, Square } from 'lucide-react'
+import { adminToken, api, type DemoStatus, type MonitorSettings } from '../lib/api'
 import { usePolling } from '../lib/hooks'
 import { useMonitoring } from '../lib/MonitoringContext'
 import { Button, Card, CardHeader, ErrorBanner, PageHeader, Skeleton, cx } from '../components/ui'
@@ -42,6 +42,39 @@ function ThresholdRow({ label, icon, prefix, form, onChange }: { label: string; 
   )
 }
 
+function AdminAccess() {
+  const health = usePolling(api.health, 30000)
+  const [value, setValue] = useState(adminToken.get())
+  const [saved, setSaved] = useState(!!adminToken.get())
+  if (!health.data?.auth_required) return null
+  return (
+    <Card>
+      <CardHeader title="Admin access" subtitle="This deployment is read-only for visitors" icon={<KeyRound className="h-4 w-4" />} />
+      <div className="space-y-3 p-5">
+        <p className="text-xs text-slate-500">
+          Changing thresholds, adding targets, acknowledging alerts and the demo controls need the admin token set on the server
+          (<span className="font-mono">SENTINEL_ADMIN_TOKEN</span>). It is stored only in this browser.
+        </p>
+        <div className="flex gap-2">
+          <input
+            type="password"
+            value={value}
+            onChange={(e) => { setValue(e.target.value); setSaved(false) }}
+            placeholder="Admin token"
+            autoComplete="off"
+            className="min-w-0 flex-1 rounded-lg border border-ink-600 bg-ink-950/60 px-3 py-2 font-mono text-sm text-slate-100 placeholder:text-slate-600 transition-shadow focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+          />
+          <Button onClick={() => { adminToken.set(value.trim()); setSaved(!!value.trim()) }}>Save</Button>
+        </div>
+        <div className={cx('flex items-center gap-1.5 text-xs', saved ? 'text-okText' : 'text-slate-500')}>
+          {saved ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+          {saved ? 'Token saved - changes will be sent with it' : 'No token - read-only'}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
 function DemoControls() {
   const q = usePolling(api.demoStatus, 2000)
   const [busy, setBusy] = useState(false)
@@ -67,7 +100,7 @@ function DemoControls() {
   ]
 
   return (
-    <Card className="self-start">
+    <Card>
       <CardHeader title="Demonstration controls" subtitle="Trigger real conditions to show the alert engine working" icon={<FlaskConical className="h-4 w-4" />} />
       <div className="space-y-6 p-5">
         {err && <p className="text-xs text-critText">{err}</p>}
@@ -212,7 +245,10 @@ export default function Settings() {
           </div>
         </div>
 
-        <DemoControls />
+        <div className="space-y-4 self-start">
+          <AdminAccess />
+          <DemoControls />
+        </div>
       </div>
     </>
   )

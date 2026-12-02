@@ -6,6 +6,7 @@ Prometheus:    http://localhost:8000/metrics
 """
 from __future__ import annotations
 
+import hmac
 import logging
 import time
 from contextlib import asynccontextmanager
@@ -55,8 +56,22 @@ def create_app(config: Optional[Settings] = None) -> FastAPI:
         allow_origins=config.cors_origin_list,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "DELETE"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "X-Admin-Token"],
     )
+
+    write_methods = {"POST", "PUT", "PATCH", "DELETE"}
+
+    @app.middleware("http")
+    async def admin_token_guard(request: Request, call_next):
+        # Public deployments are read-only unless the caller presents the admin token.
+        if config.admin_token and request.method in write_methods and request.url.path.startswith("/api/"):
+            supplied = request.headers.get("x-admin-token", "")
+            if not hmac.compare_digest(supplied.encode(), config.admin_token.encode()):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "This dashboard is read-only. Enter the admin token on the Settings page to make changes."},
+                )
+        return await call_next(request)
 
     @app.middleware("http")
     async def prometheus_middleware(request: Request, call_next):

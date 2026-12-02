@@ -128,6 +128,26 @@ export interface DemoStatus {
   stress: { running: boolean; workers: number; seconds_remaining: number }
 }
 
+export interface HealthInfo {
+  status: string
+  service: string
+  version: string
+  timestamp: string
+  uptime_seconds: number
+  auth_required: boolean
+}
+
+// Admin token for read-only public deployments. Kept in this browser only.
+const TOKEN_KEY = 'sentinel.adminToken'
+export const adminToken = {
+  get(): string {
+    try { return localStorage.getItem(TOKEN_KEY) ?? '' } catch { return '' }
+  },
+  set(value: string) {
+    try { value ? localStorage.setItem(TOKEN_KEY, value) : localStorage.removeItem(TOKEN_KEY) } catch { /* storage unavailable */ }
+  },
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message)
@@ -139,10 +159,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(path, {
       ...init,
-      headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: {
+        ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(init?.method && init.method !== 'GET' && adminToken.get() ? { 'X-Admin-Token': adminToken.get() } : {}),
+      },
     })
   } catch {
-    throw new ApiError(0, 'Cannot reach the DevOps Sentinel backend. Is it running on port 8000?')
+    throw new ApiError(0, 'Cannot reach the DevOps Sentinel backend. It may be starting up - retrying automatically.')
   }
   if (res.status === 204) return undefined as T
   const body = await res.json().catch(() => null)
@@ -157,6 +180,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  health: () => request<HealthInfo>('/api/health'),
   overview: () => request<Overview>('/api/overview'),
   history: (minutes = 15) => request<{ interval_seconds: number; samples: MetricSample[] }>(`/api/metrics/history?minutes=${minutes}`),
   targets: () => request<Target[]>('/api/targets'),

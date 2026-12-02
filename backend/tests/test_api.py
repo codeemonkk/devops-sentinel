@@ -145,3 +145,23 @@ def test_unknown_routes_and_bad_params(client):
     assert client.get("/api/does-not-exist").status_code == 404
     assert client.get("/api/targets/abc").status_code == 422
     assert client.get("/api/alerts?severity=LOUD").status_code == 422
+
+
+def test_admin_token_makes_api_read_only(config):
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+
+    config.admin_token = "s3cret"
+    with TestClient(create_app(config)) as c:
+        assert c.get("/api/health").json()["auth_required"] is True
+        assert c.get("/api/settings").status_code == 200  # reads stay public
+        body = c.get("/api/settings").json()
+        assert c.put("/api/settings", json=body).status_code == 401
+        assert c.put("/api/settings", json=body, headers={"X-Admin-Token": "wrong"}).status_code == 401
+        assert c.put("/api/settings", json=body, headers={"X-Admin-Token": "s3cret"}).status_code == 200
+
+
+def test_no_admin_token_means_open_api(client):
+    assert client.get("/api/health").json()["auth_required"] is False
+    body = client.get("/api/settings").json()
+    assert client.put("/api/settings", json=body).status_code == 200
